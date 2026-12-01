@@ -1,18 +1,17 @@
 /* Scoped to the preview; editor highlighting and Maple Mono are unchanged. */
 .markdown-body .code-block {
   margin: 0 0 1em;
-  border: 1px solid #ffffff10;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #101216;
+  background: var(--field);
 }
 
 .markdown-body .code-block-toolbar {
   display: flex;
   justify-content: flex-end;
-  padding: 4px 8px;
-  border-bottom: 1px solid #ffffff08;
-  background: #ffffff02;
+  padding: 4px;
+  border-bottom: 1px solid var(--border);
 }
 
 .markdown-body .code-block-copy {
@@ -23,11 +22,11 @@
   height: 28px;
   padding: 5px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
-  color: #919baa;
+  color: var(--text-3);
   background: transparent;
   transition: color .15s, background .15s;
 }
@@ -42,8 +41,8 @@
 }
 
 .markdown-body .code-block-copy:hover {
-  color: #efb277;
-  background: #ffffff08;
+  color: var(--text);
+  background: var(--hover);
 }
 
 .markdown-body .code-block-copy[data-state="success"] {

@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Clock3,
-  Image,
   LoaderCircle,
   RefreshCw,
-  Save,
-  Settings2,
   ShieldCheck,
-  Trash2,
 } from "lucide-react";
 import { api } from "./api";
 import type { Settings, Stats } from "../shared/types";
@@ -147,9 +142,7 @@ export function Admin({
       </div>
       <div className="admin-grid">
         <section className="settings-panel">
-          <h2>
-            <Image size={17} /> 外观
-          </h2>
+          <h2>外观</h2>
           <label htmlFor="background">背景图片地址</label>
           <input
             id="background"
@@ -193,9 +186,7 @@ export function Admin({
           </div>
         </section>
         <section className="settings-panel">
-          <h2>
-            <Settings2 size={17} /> 笔记
-          </h2>
+          <h2>笔记</h2>
           <label htmlFor="length">随机链接长度</label>
           <select
             id="length"
@@ -226,23 +217,16 @@ export function Admin({
           <p className="help">
             1–365 天，从最后一次修改算起。改动后，各笔记在下次保存时按新天数计算；只查看不会延长期限。
           </p>
-          <div className="settings-note">
-            <Clock3 size={16} />
-            <p>
-              笔记一到期就无法访问，每天由定时任务统一删除。
-            </p>
-          </div>
+          <p className="settings-note">
+            笔记一到期就无法访问，每天由定时任务统一删除。
+          </p>
           <button
             className="button primary save-settings"
             disabled={busy}
             aria-busy={busy}
             onClick={() => void save()}
           >
-            {busy ? (
-              <LoaderCircle className="spin" size={16} />
-            ) : (
-              <Save size={16} />
-            )}{" "}
+            {busy && <LoaderCircle className="spin" size={16} />}
             保存设置
           </button>
         </section>
@@ -343,15 +327,13 @@ export function Admin({
           aria-busy={busy}
           onClick={() => void save()}
         >
-          <Save size={15} />
+          {busy && <LoaderCircle className="spin" size={15} />}
           保存附件设置
         </button>
       </section>
       <section className="cleanup-panel">
         <div>
-          <h2>
-            <Trash2 size={17} /> 数据清理
-          </h2>
+          <h2>数据清理</h2>
           <p>附件会随笔记一起删除。网站设置不受影响。</p>
         </div>
         <div className="cleanup-actions">
@@ -369,11 +351,7 @@ export function Admin({
             onClick={() => void cleanup("expired")}
             aria-busy={cleaning}
           >
-            {cleaning ? (
-              <LoaderCircle className="spin" size={15} />
-            ) : (
-              <Trash2 size={15} />
-            )}{" "}
+            {cleaning && <LoaderCircle className="spin" size={15} />}
             清理过期笔记
           </button>
           <button
@@ -396,9 +374,6 @@ export function Admin({
             aria-modal="true"
             aria-labelledby="confirm-title"
           >
-            <div className="danger-icon">
-              <Trash2 size={23} />
-            </div>
             <h2 id="confirm-title">清空全部笔记？</h2>
             <p>
               将删除全部 {(stats?.active ?? 0) + (stats?.expired ?? 0)}{" "}
