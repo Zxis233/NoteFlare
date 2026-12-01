@@ -136,6 +136,7 @@ export function Editor({
         } else {
           setMissing(true);
           setMessage((e as Error).message);
+          if (storage.get("nf:last") === id) storage.remove("nf:last");
           const draft = storage.get(draftKey);
           if (draft !== null) {
             current.current = draft;

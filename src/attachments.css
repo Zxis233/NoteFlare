@@ -101,32 +101,10 @@
   height: 4px;
   accent-color: var(--accent);
 }
-.attachment-settings {
-  margin-top: 24px;
-}
-.attachment-settings-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-.attachment-settings .upload-switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.attachment-settings input[type="checkbox"] {
-  width: 16px;
-  min-height: 16px;
-  accent-color: var(--accent);
-}
 .attachment-usage {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 8px 0 24px;
-  color: var(--text-2);
-  font-size: 13px;
+  margin: 0 0 20px;
+  color: var(--text-3);
+  font-size: 12px;
   line-height: 1.7;
   font-variant-numeric: tabular-nums;
 }
@@ -150,8 +128,5 @@
   .attachment-actions .button {
     padding: 8px;
     font-size: 12px;
-  }
-  .attachment-settings-grid {
-    grid-template-columns: 1fr;
   }
 }

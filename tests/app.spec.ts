@@ -100,6 +100,26 @@ test("mobile: switches preview without horizontal overflow", async ({
   });
 });
 
+test("logo and admin back link return to the last note instead of creating one", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/n\/[A-Za-z0-9]{8}$/);
+  const noteUrl = page.url();
+  await page.locator(".cm-content").fill("回到这篇");
+  await page.getByRole("button", { name: "保存笔记", exact: true }).click();
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "NoteFlare" }).click();
+  await expect(page).toHaveURL(noteUrl);
+
+  await page.getByRole("link", { name: "管理面板" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: "返回笔记" }).click();
+  await expect(page).toHaveURL(noteUrl);
+  await expect(page.locator(".cm-content")).toContainText("回到这篇");
+});
+
 test("admin: settings, live preview and destructive confirmation", async ({
   page,
 }) => {

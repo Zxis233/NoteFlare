@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
 } from "react";
 import {
   ArrowLeft,
@@ -31,6 +32,17 @@ const defaults: Settings = {
   linkLength: 8,
   retentionDays: 30,
 };
+const notePath = /^\/n\/([A-Za-z0-9]{3,8})$/;
+const lastNoteKey = "nf:last";
+
+function lastNoteId() {
+  const id = storage.get(lastNoteKey);
+  return id && /^[A-Za-z0-9]{3,8}$/.test(id) ? id : null;
+}
+
+// Let modified clicks (new tab/window) fall through to the browser.
+const plainClick = (e: MouseEvent<HTMLAnchorElement>) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export function App() {
   const [config, setConfig] = useState(defaults);
@@ -40,12 +52,21 @@ export function App() {
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const creatingRef = useRef(false);
   const isAdmin = path === "/admin" || path.startsWith("/admin/");
-  const match = /^\/n\/([A-Za-z0-9]{3,8})$/.exec(path);
+  const match = notePath.exec(path);
+  const lastId = match?.[1] ?? lastNoteId();
+  const lastHref = lastId ? `/n/${lastId}` : "/";
 
   const navigate = (to: string, replace = false) => {
     history[replace ? "replaceState" : "pushState"](null, "", to);
     setPath(to);
   };
+  function openLastNote(e: MouseEvent<HTMLAnchorElement>) {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    if (match) return;
+    if (lastId) navigate(`/n/${lastId}`);
+    else void newNote();
+  }
   async function newNote(replace = false) {
     if (creatingRef.current) return;
     creatingRef.current = true;
@@ -81,6 +102,9 @@ export function App() {
     if (path === "/") void newNote(true);
   }, [path]);
   useEffect(() => {
+    if (match) storage.set(lastNoteKey, match[1]);
+  }, [match?.[1]]);
+  useEffect(() => {
     setBackgroundFailed(false);
   }, [config.backgroundUrl]);
 
@@ -106,12 +130,10 @@ export function App() {
       <header className="topbar">
         <a
           className="brand"
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            void newNote();
-          }}
-          aria-label="NoteFlare 新建笔记"
+          href={lastHref}
+          onClick={openLastNote}
+          aria-label="NoteFlare"
+          title={lastId ? "返回笔记" : "NoteFlare"}
         >
           <span className="brand-mark">
             <Flame size={21} fill="currentColor" />
@@ -126,9 +148,10 @@ export function App() {
         </span>
         <nav>
           {isAdmin ? (
-            <button className="button ghost" onClick={() => void newNote()}>
-              <ArrowLeft size={15} /> 返回编辑器
-            </button>
+            <a className="button ghost" href={lastHref} onClick={openLastNote}>
+              {lastId ? <ArrowLeft size={15} /> : <Plus size={15} />}
+              {lastId ? "返回笔记" : "新建笔记"}
+            </a>
           ) : (
             <>
               <button
