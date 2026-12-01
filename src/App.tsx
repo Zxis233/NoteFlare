@@ -5,11 +5,10 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
 } from "react";
 import {
   ArrowLeft,
-  Check,
-  Clipboard,
   Flame,
   LoaderCircle,
   Plus,
@@ -33,22 +32,41 @@ const defaults: Settings = {
   linkLength: 8,
   retentionDays: 30,
 };
+const notePath = /^\/n\/([A-Za-z0-9]{3,8})$/;
+const lastNoteKey = "nf:last";
+
+function lastNoteId() {
+  const id = storage.get(lastNoteKey);
+  return id && /^[A-Za-z0-9]{3,8}$/.test(id) ? id : null;
+}
+
+// Let modified clicks (new tab/window) fall through to the browser.
+const plainClick = (e: MouseEvent<HTMLAnchorElement>) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export function App() {
   const [config, setConfig] = useState(defaults);
   const [path, setPath] = useState(location.pathname);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const creatingRef = useRef(false);
   const isAdmin = path === "/admin" || path.startsWith("/admin/");
-  const match = /^\/n\/([A-Za-z0-9]{3,8})$/.exec(path);
+  const match = notePath.exec(path);
+  const lastId = match?.[1] ?? lastNoteId();
+  const lastHref = lastId ? `/n/${lastId}` : "/";
 
   const navigate = (to: string, replace = false) => {
     history[replace ? "replaceState" : "pushState"](null, "", to);
     setPath(to);
   };
+  function openLastNote(e: MouseEvent<HTMLAnchorElement>) {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    if (match) return;
+    if (lastId) navigate(`/n/${lastId}`);
+    else void newNote();
+  }
   async function newNote(replace = false) {
     if (creatingRef.current) return;
     creatingRef.current = true;
@@ -62,7 +80,7 @@ export function App() {
       );
       if (!storage.set(`nf:create:${result.id}`, result.createToken))
         throw new Error(
-          "浏览器存储不可用，无法保留新建凭证。请允许此站点使用本地存储。",
+          "浏览器禁止了本地存储，无法新建笔记。请允许此网站使用本地存储。",
         );
       navigate(`/n/${result.id}`, replace);
     } catch (e) {
@@ -84,18 +102,12 @@ export function App() {
     if (path === "/") void newNote(true);
   }, [path]);
   useEffect(() => {
+    if (match) storage.set(lastNoteKey, match[1]);
+  }, [match?.[1]]);
+  useEffect(() => {
     setBackgroundFailed(false);
   }, [config.backgroundUrl]);
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError("无法访问剪贴板，请从地址栏复制链接。");
-    }
-  }
   return (
     <div className={`app ${isAdmin ? "admin-app" : ""}`}>
       {config.backgroundUrl && !backgroundFailed && (
@@ -118,12 +130,10 @@ export function App() {
       <header className="topbar">
         <a
           className="brand"
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            void newNote();
-          }}
-          aria-label="NoteFlare 新建笔记"
+          href={lastHref}
+          onClick={openLastNote}
+          aria-label="NoteFlare"
+          title={lastId ? "返回笔记" : "NoteFlare"}
         >
           <span className="brand-mark">
             <Flame size={21} fill="currentColor" />
@@ -138,9 +148,10 @@ export function App() {
         </span>
         <nav>
           {isAdmin ? (
-            <button className="button ghost" onClick={() => void newNote()}>
-              <ArrowLeft size={15} /> 返回编辑器
-            </button>
+            <a className="button ghost" href={lastHref} onClick={openLastNote}>
+              {lastId ? <ArrowLeft size={15} /> : <Plus size={15} />}
+              {lastId ? "返回笔记" : "新建笔记"}
+            </a>
           ) : (
             <>
               <button
@@ -155,14 +166,6 @@ export function App() {
                   <Plus size={15} />
                 )}
                 <span>新建笔记</span>
-              </button>
-              <button
-                className="button share"
-                onClick={copyLink}
-                disabled={!match}
-              >
-                {copied ? <Check size={15} /> : <Clipboard size={15} />}
-                <span>{copied ? "已复制" : "复制链接"}</span>
               </button>
               <a
                 className="icon-button"
@@ -207,17 +210,17 @@ export function App() {
               {path === "/" && creating ? (
                 <>
                   <LoaderCircle className="spin" />
-                  <h1>准备你的空白笔记…</h1>
+                  <h1>正在新建笔记…</h1>
                 </>
               ) : (
                 <>
                   <Flame size={32} />
-                  <h1>{path === "/" ? "开始记录" : "这个页面不存在"}</h1>
+                  <h1>{path === "/" ? "新建笔记" : "页面不存在"}</h1>
                   <button
                     className="button primary"
                     onClick={() => void newNote()}
                   >
-                    新建一篇笔记
+                    新建笔记
                   </button>
                 </>
               )}
@@ -227,10 +230,7 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>
-          <span className="status-dot" /> 简单记录，自由流动
-        </span>
-        <span>
-          NoteFlare <span className="footer-separator">/</span> 轻量在线剪贴板
+          NoteFlare <span className="footer-separator">/</span> Developed by Esing
         </span>
       </footer>
     </div>

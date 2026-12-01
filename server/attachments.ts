@@ -135,7 +135,7 @@ routes.post("/:id/attachments", async (c) => {
     body.size <= 0
   )
     return c.json(
-      { error: "文件名、类型或大小不符合要求；不支持空文件。" },
+      { error: "不支持此文件类型，或文件为空。" },
       400,
     );
   const now = Date.now();
@@ -145,7 +145,7 @@ routes.post("/:id/attachments", async (c) => {
     .bind(c.req.param("id"), now)
     .first<{ generation: string }>();
   if (!note)
-    return c.json({ error: "请先保存非空正文，且笔记不能已过期。" }, 409);
+    return c.json({ error: "请先输入正文并保存，再上传附件。" }, 409);
   const existing = await c.env.DB.prepare(
     `SELECT ${columns} FROM attachments WHERE id=?`,
   )
@@ -181,7 +181,7 @@ routes.post("/:id/attachments", async (c) => {
     const error = String(e);
     if (error.includes("ATTACHMENT_QUOTA"))
       return c.json(
-        { error: "附件数量或容量已达上限，待清理和上传中的文件也占用额度。" },
+        { error: "附件数量或总大小已达上限。" },
         409,
       );
     if (error.includes("ATTACHMENT_DISABLED"))
@@ -213,7 +213,7 @@ routes.put("/:id/attachments/:attachment/content", async (c) => {
     .first<Row>();
   if (!row)
     return c.json(
-      { error: "上传不可用：已开始、已过期、已删除或上传已关闭。" },
+      { error: "上传已失效，请重新选择文件。" },
       409,
     );
   const declared = c.req.header("content-length");
@@ -248,7 +248,7 @@ routes.put("/:id/attachments/:attachment/content", async (c) => {
       filled += part.length;
     }
     const mime = sniffFile(row.name, head);
-    if (!mime) throw new Error("文件内容与扩展名不匹配，或文件类型不支持。");
+    if (!mime) throw new Error("文件内容与扩展名不符，或不支持此文件类型。");
     const source = new ReadableStream<Uint8Array>({
       async pull(stream) {
         if (controller.signal.aborted) {

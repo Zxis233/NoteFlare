@@ -13,7 +13,7 @@ test("desktop: save, markdown safety, restore, autosave and preview preference",
     "# Hello NoteFlare\n\n**中文笔记**\n\n<script>window.hacked = true</script>",
   );
   await page.getByRole("button", { name: "保存笔记", exact: true }).click();
-  await expect(page.getByText("已保存至云端", { exact: true })).toBeVisible();
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible();
   await expect(page.locator(".markdown-body h1")).toHaveText("Hello NoteFlare");
   const textLine = await page.locator(".cm-line").first().boundingBox();
   const lineNumber = await page
@@ -33,7 +33,7 @@ test("desktop: save, markdown safety, restore, autosave and preview preference",
   await page.reload();
   await expect(page.locator(".preview-pane")).toBeHidden();
   await editor.fill("# Autosaved");
-  await expect(page.getByText("已保存至云端", { exact: true })).toBeVisible({
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible({
     timeout: 35_000,
   });
   await editor.fill("未保存的本地草稿");
@@ -100,6 +100,26 @@ test("mobile: switches preview without horizontal overflow", async ({
   });
 });
 
+test("logo and admin back link return to the last note instead of creating one", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/n\/[A-Za-z0-9]{8}$/);
+  const noteUrl = page.url();
+  await page.locator(".cm-content").fill("回到这篇");
+  await page.getByRole("button", { name: "保存笔记", exact: true }).click();
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "NoteFlare" }).click();
+  await expect(page).toHaveURL(noteUrl);
+
+  await page.getByRole("link", { name: "管理面板" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: "返回笔记" }).click();
+  await expect(page).toHaveURL(noteUrl);
+  await expect(page.locator(".cm-content")).toContainText("回到这篇");
+});
+
 test("admin: settings, live preview and destructive confirmation", async ({
   page,
 }) => {
@@ -118,7 +138,7 @@ test("admin: settings, live preview and destructive confirmation", async ({
     .getByLabel("背景图片地址")
     .fill("https://images.example.com/background.svg");
   await expect(page.getByAltText("背景预览")).toBeVisible();
-  await page.getByRole("button", { name: "保存全部设置" }).click();
+  await page.getByRole("button", { name: "保存设置" }).click();
   await expect(page.getByText("设置已保存。")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("随机链接长度")).toHaveValue("3");
@@ -151,7 +171,7 @@ test("attachments: save before upload, images, paste/drop, download, deletion an
     buffer: Buffer.from("no text yet"),
   });
   await expect(
-    page.getByText("请先输入非空正文，再上传附件。", { exact: true }),
+    page.getByText("请先输入正文，再上传附件。", { exact: true }),
   ).toBeVisible();
   await page.getByLabel("移除失败记录").click();
   await editor.fill("# 附件测试\n\n先保存正文，再传文件。");
@@ -170,7 +190,7 @@ test("attachments: save before upload, images, paste/drop, download, deletion an
   await expect(page.locator(".attachment-row")).toHaveCount(2);
   await expect(editor).toContainText("![截图.png]");
   await expect(page.locator(".markdown-body img")).toBeVisible();
-  await expect(page.getByText("已保存至云端", { exact: true })).toBeVisible();
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible();
   const noteId = new URL(page.url()).pathname.split("/").pop();
   const remote = await (await page.request.get(`/api/notes/${noteId}`)).json();
   expect(remote.content).toContain("![截图.png]");

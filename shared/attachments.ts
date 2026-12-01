@@ -114,7 +114,7 @@ export const fileAccept = [
   .map((ext) => `.${ext}`)
   .join(",");
 export function formatBytes(bytes: number) {
-  if (bytes >= 1024 * MiB) return `${(bytes / (1024 * MiB)).toFixed(2)} GiB`;
-  if (bytes >= MiB) return `${(bytes / MiB).toFixed(1)} MiB`;
-  return `${(bytes / 1024).toFixed(1)} KiB`;
+  if (bytes >= 1024 * MiB) return `${(bytes / (1024 * MiB)).toFixed(2)} GB`;
+  if (bytes >= MiB) return `${(bytes / MiB).toFixed(1)} MB`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
 }

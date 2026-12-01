@@ -182,7 +182,7 @@ app.post("/api/new", async (c) => {
       .sign(secret(c.req.raw, c.env));
     return c.json({ id, createToken });
   }
-  return c.json({ error: "此链接长度的可用空间不足，请管理员增加长度。" }, 503);
+  return c.json({ error: "暂时无法生成新链接，请让管理员调长链接长度。" }, 503);
 });
 app.use("/api/notes/*", async (c, next) => {
   const ip = c.req.header("cf-connecting-ip") || "local";
@@ -224,7 +224,7 @@ app.put("/api/notes/:id", async (c) => {
         throw new Error("Wrong token");
     } catch {
       return c.json(
-        { error: "新建链接凭证已失效，请复制草稿后新建笔记。" },
+        { error: "这个新建链接已失效（超过 7 天未保存）。请复制内容后新建笔记。" },
         403,
       );
     }
@@ -239,7 +239,7 @@ app.put("/api/notes/:id", async (c) => {
       return c.json(
         {
           error:
-            "链接已被使用，或上次创建已成功。请先重新加载；若内容不同，请复制草稿后新建。",
+            "这个链接已经有内容了，请刷新页面。如需保留当前内容，请复制后新建笔记。",
         },
         409,
       );
@@ -258,7 +258,7 @@ app.put("/api/notes/:id", async (c) => {
     .first<Note>();
   return existing
     ? c.json(existing)
-    : c.json({ error: "笔记不存在或已过期。请复制草稿后新建。" }, 404);
+    : c.json({ error: "笔记不存在或已过期。请复制内容后新建笔记。" }, 404);
 });
 
 app.get("/api/admin/stats", async (c) => {
@@ -286,7 +286,7 @@ app.put("/api/admin/settings", async (c) => {
   if (!config)
     return c.json(
       {
-        error: "设置无效：请检查背景、链接、保留期限及附件限制范围。",
+        error: "设置无效，请检查各项数值是否在允许范围内。",
       },
       400,
     );
@@ -399,7 +399,7 @@ app.onError((error, c) => {
   return c.json(
     {
       error:
-        "服务暂不可用。请保留本地草稿，稍后重试；管理员可检查数据库额度和部署配置。",
+        "服务暂时不可用，请稍后重试。未保存的内容仍保留在本设备上。",
     },
     503,
   );
