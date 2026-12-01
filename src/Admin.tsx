@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Check,
   Clock3,
   Image,
   LoaderCircle,
@@ -77,15 +76,15 @@ export function Admin({
         }>("/admin/cleanup", "POST", { kind, confirmation, cutoff });
         cutoff = result.cutoff;
         total += result.deleted;
-        setMessage(`已清理 ${total} 篇，剩余 ${result.remaining} 篇。`);
+        setMessage(`已删除 ${total} 篇，剩余 ${result.remaining} 篇。`);
         if (!result.remaining && !result.attachments.actionable) {
           setMessage(
-            `清理完成，共删除 ${total} 篇笔记。${result.attachments.remaining ? `仍有 ${result.attachments.remaining} 个附件等待上传保护期结束或删除重试；每日任务会继续处理。` : "附件回收已完成。"}`,
+            `清理完成，共删除 ${total} 篇笔记。${result.attachments.remaining ? `另有 ${result.attachments.remaining} 个附件会在下次自动清理时删除。` : ""}`,
           );
           break;
         }
         if (i === 199)
-          setMessage(`已清理 ${total} 篇，仍有记录待清理，请再次执行。`);
+          setMessage(`已删除 ${total} 篇，还有未处理的，请再点一次。`);
       }
       setConfirm(false);
       setConfirmation("");
@@ -104,11 +103,7 @@ export function Admin({
     <section className="admin-workspace">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">A QUIET PLACE TO MANAGE</div>
-          <h1>
-            让一切，井然有序<span>。</span>
-          </h1>
-          <p>调整空间的模样，照料留下的文字。</p>
+          <h1>管理</h1>
         </div>
         <span className="admin-badge">
           <ShieldCheck size={15} /> 管理员
@@ -129,12 +124,12 @@ export function Admin({
           <p>尚未过期的笔记</p>
         </div>
         <div className="stat-card">
-          <span>待清理笔记</span>
+          <span>已过期</span>
           <strong>
             {stats?.expired ?? "—"}
             <small>篇</small>
           </strong>
-          <p>已过期，无法再访问</p>
+          <p>已无法访问，等待删除</p>
         </div>
         <div className="stat-card">
           <span>最近清理</span>
@@ -145,15 +140,15 @@ export function Admin({
           </strong>
           <p>
             {last?.ran_at
-              ? `最近批次删除 ${last.deleted} 篇 · ${{ complete: "完成", partial: "待继续", failed: "失败" }[last.status || ""] || "未知"}`
-              : "每日自动清理过期笔记"}
+              ? `删除 ${last.deleted} 篇 · ${{ complete: "完成", partial: "未完成", failed: "失败" }[last.status || ""] || "未知"}`
+              : "每天自动运行"}
           </p>
         </div>
       </div>
       <div className="admin-grid">
         <section className="settings-panel">
           <h2>
-            <Image size={17} /> 空间外观
+            <Image size={17} /> 外观
           </h2>
           <label htmlFor="background">背景图片地址</label>
           <input
@@ -163,7 +158,7 @@ export function Admin({
             value={form.backgroundUrl}
             onChange={(e) => set("backgroundUrl", e.target.value)}
           />
-          <p className="help">使用 HTTPS 图片直链；留空使用纯暗色背景。</p>
+          <p className="help">填写 HTTPS 图片地址；留空则使用纯色背景。</p>
           <div className="range-label">
             <label htmlFor="overlay">深色遮罩强度</label>
             <span>{Math.round(form.overlay * 100)}%</span>
@@ -191,17 +186,15 @@ export function Admin({
               style={{ background: `rgba(10,12,16,${form.overlay})` }}
             />
             <div className="preview-caption">
-              <Flare />
-              <strong>留一片空间，给灵感。</strong>
               <span>
-                {previewError ? "图片无法加载，将使用暗色背景" : "背景效果预览"}
+                {previewError ? "图片无法加载，将使用纯色背景" : "背景效果预览"}
               </span>
             </div>
           </div>
         </section>
         <section className="settings-panel">
           <h2>
-            <Settings2 size={17} /> 笔记偏好
+            <Settings2 size={17} /> 笔记
           </h2>
           <label htmlFor="length">随机链接长度</label>
           <select
@@ -216,7 +209,7 @@ export function Admin({
             ))}
           </select>
           <p className="help">
-            大小写字母与数字，仅影响新建笔记。短链接更容易被猜到。
+            由字母和数字组成，只影响之后新建的笔记。越短越容易被猜到。
           </p>
           <label htmlFor="retention">笔记保留天数</label>
           <div className="input-suffix">
@@ -231,14 +224,12 @@ export function Admin({
             <span>天</span>
           </div>
           <p className="help">
-            允许 1–365 天。新建或下次修改保存时生效；仅阅读不续期。
+            1–365 天，从最后一次修改算起。改动后，各笔记在下次保存时按新天数计算；只查看不会延长期限。
           </p>
           <div className="settings-note">
             <Clock3 size={16} />
             <p>
-              每天自动清理已过期笔记。
-              <br />
-              到期后立即停止访问，无需等待物理删除。
+              笔记一到期就无法访问，每天由定时任务统一删除。
             </p>
           </div>
           <button
@@ -252,12 +243,12 @@ export function Admin({
             ) : (
               <Save size={16} />
             )}{" "}
-            保存全部设置
+            保存设置
           </button>
         </section>
       </div>
       <section className="settings-panel attachment-settings">
-        <h2>附件与容量</h2>
+        <h2>附件</h2>
         <label className="upload-switch">
           <input
             type="checkbox"
@@ -270,10 +261,10 @@ export function Admin({
           <span>已存附件 {stats?.attachments?.count ?? "—"} 个</span>
           <span>已用 {formatBytes(stats?.attachments?.usedBytes ?? 0)}</span>
           <span>
-            上传预留 {formatBytes(stats?.attachments?.reservedBytes ?? 0)}
+            上传中 {formatBytes(stats?.attachments?.reservedBytes ?? 0)}
           </span>
           <span>
-            待回收 {formatBytes(stats?.attachments?.deletingBytes ?? 0)}（
+            待删除 {formatBytes(stats?.attachments?.deletingBytes ?? 0)}（
             {stats?.attachments?.deletingCount ?? 0} 个）
           </span>
           <span>删除失败 {stats?.attachments?.failedCount ?? 0} 个</span>
@@ -292,7 +283,7 @@ export function Admin({
         </div>
         <div className="attachment-settings-grid">
           <div>
-            <label htmlFor="max-file">单文件上限（MiB，1–50）</label>
+            <label htmlFor="max-file">单个文件上限（MB，1–50）</label>
             <input
               id="max-file"
               type="number"
@@ -316,7 +307,7 @@ export function Admin({
             />
           </div>
           <div>
-            <label htmlFor="max-note">每篇总容量（MiB，最大 1024）</label>
+            <label htmlFor="max-note">每篇总容量（MB，最多 1024）</label>
             <input
               id="max-note"
               type="number"
@@ -329,7 +320,7 @@ export function Admin({
             />
           </div>
           <div>
-            <label htmlFor="max-total">全站总容量（MiB，1024 = 1 GiB）</label>
+            <label htmlFor="max-total">全站总容量（MB）</label>
             <input
               id="max-total"
               type="number"
@@ -343,9 +334,8 @@ export function Admin({
           </div>
         </div>
         <p className="help">
-          容量需满足单文件 ≤ 每篇 ≤
-          全站。调低上限不删除已有文件；关闭上传不影响已有附件下载和删除。临时上传超过
-          24 小时后，由每日清理任务回收，实际可能保留接近 48 小时。
+          数值需满足：单个文件 ≤ 每篇 ≤ 全站。调低上限或关闭上传不会删除已有附件。未完成的上传最多保留
+          2 天后自动删除。1 MB 按 1024 KB 计算。
         </p>
         <button
           className="button primary"
@@ -362,7 +352,7 @@ export function Admin({
           <h2>
             <Trash2 size={17} /> 数据清理
           </h2>
-          <p>同时清理附件及失败上传。删除失败会重试，网站设置不会被删除。</p>
+          <p>附件会随笔记一起删除。网站设置不受影响。</p>
         </div>
         <div className="cleanup-actions">
           <button
@@ -411,9 +401,8 @@ export function Admin({
             </div>
             <h2 id="confirm-title">清空全部笔记？</h2>
             <p>
-              将删除当前所有笔记（当前统计{" "}
-              {(stats?.active ?? 0) + (stats?.expired ?? 0)}{" "}
-              篇），包括未过期内容。操作无法撤销。
+              将删除全部 {(stats?.active ?? 0) + (stats?.expired ?? 0)}{" "}
+              篇笔记及其附件，包括未过期的。此操作无法撤销。
             </p>
             <label htmlFor="confirmation">请输入“清空全部”确认</label>
             <input
@@ -444,12 +433,5 @@ export function Admin({
         </div>
       )}
     </section>
-  );
-}
-function Flare() {
-  return (
-    <span className="preview-flare">
-      <Check size={17} />
-    </span>
   );
 }

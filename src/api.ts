@@ -21,11 +21,11 @@ export async function api<T>(
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
-    throw new ApiError("网络连接失败，请保留草稿并稍后重试。", 0);
+    throw new ApiError("网络连接失败，请稍后重试。未保存的内容仍保留在本设备上。", 0);
   }
   const result = await response
     .json()
-    .catch(() => ({ error: "服务返回异常，请重新登录或稍后重试。" }));
+    .catch(() => ({ error: "服务器响应异常，请稍后重试。" }));
   if (!response.ok)
     throw new ApiError(result.error || "请求失败。", response.status);
   return result as T;

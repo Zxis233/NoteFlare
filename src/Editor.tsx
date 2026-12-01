@@ -24,7 +24,6 @@ import {
   Columns2,
   Copy,
   Download,
-  FileText,
   Link,
   LoaderCircle,
   PanelRightClose,
@@ -74,6 +73,13 @@ function date(value: number) {
   return new Date(value).toLocaleString("zh-CN", {
     month: "2-digit",
     day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function time(value: number) {
+  return new Date(value).toLocaleTimeString("zh-CN", {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -174,7 +180,7 @@ export function Editor({
     const text = current.current;
     if (new TextEncoder().encode(text).length > MAX_BYTES) {
       setStatus("error");
-      setMessage("正文超过 200 KB，请精简后再保存。本地草稿仍然保留。");
+      setMessage("正文超过 200 KB，无法保存。内容仍保留在本设备上。");
       return false;
     }
     if (token.current && !text.trim()) return false;
@@ -249,7 +255,7 @@ export function Editor({
     setContent(value);
     dirty.current = value !== saved.current;
     if (!storage.set(draftKey, value))
-      setMessage("本地草稿保存失败，浏览器存储可能已满。请及时下载备份。");
+      setMessage("无法在本设备保存草稿，浏览器存储可能已满。建议先下载备份。");
     setStatus(dirty.current ? "dirty" : note ? "saved" : "new");
   };
   const previewContent = useDeferredValue(content);
@@ -309,13 +315,13 @@ export function Editor({
       selection: { anchor: position + snippet.length },
     });
     if (!(await save()))
-      throw new Error("引用尚未保存至云端，本地草稿已保留，请重试保存。");
+      throw new Error("附件链接已插入，但正文保存失败，请稍后重试。");
   }
   async function ensureSaved() {
     if (!current.current.trim())
-      throw new Error("请先输入非空正文，再上传附件。");
+      throw new Error("请先输入正文，再上传附件。");
     if (!(await save()) || token.current)
-      throw new Error("正文保存未成功，请稍后重试上传。");
+      throw new Error("正文保存失败，请稍后重试上传。");
   }
   async function attachmentActivity() {
     const latest = await api<Note>(`/notes/${id}`);
@@ -344,7 +350,7 @@ export function Editor({
     } catch {
       if (mounted.current)
         setMessage(
-          "无法复制链接，请允许浏览器访问剪贴板，或从地址栏手动复制。",
+          "无法复制链接，请从地址栏手动复制。",
         );
     }
   }
@@ -358,7 +364,7 @@ export function Editor({
       if (mounted.current) {
         setCopyStatus("idle");
         setMessage(
-          "无法复制内容，请允许浏览器访问剪贴板，或在编辑区手动选择并复制。",
+          "无法复制内容，请在编辑区手动选择并复制。",
         );
       }
     }
@@ -374,10 +380,10 @@ export function Editor({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const statusLabels = {
-    new: "尚未保存",
-    dirty: "等待保存",
-    saving: "正在保存",
-    saved: "已保存至云端",
+    new: "未保存",
+    dirty: "有未保存的修改",
+    saving: "保存中…",
+    saved: "已保存",
     error: "保存失败",
   };
   return (
@@ -415,11 +421,7 @@ export function Editor({
     >
       <div className="page-heading">
         <div>
-          <div className="eyebrow">YOUR EVERYDAY SCRATCHPAD</div>
-          <h1>
-            让想法<span>，</span>随时落笔<span>。</span>
-          </h1>
-          <p>一段文字，一个链接。留住此刻的灵感。</p>
+          <h1>笔记</h1>
         </div>
         <button
           type="button"
@@ -532,9 +534,7 @@ export function Editor({
                 theme="dark"
                 editable={!missing}
                 height="100%"
-                placeholder={
-                  "# 从这里开始\n\n写点什么吧…\n支持 Markdown，每 30 秒自动保存。"
-                }
+                placeholder="在这里输入，支持 Markdown"
                 basicSetup={{
                   lineNumbers: true,
                   foldGutter: false,
@@ -547,22 +547,13 @@ export function Editor({
           </div>
           <div className="preview-pane">
             <div className="pane-label">
-              预览 <span>PREVIEW</span>
+              预览
             </div>
             {content ? (
               <MarkdownPreview html={html} />
             ) : (
               <div className="preview-empty">
-                <div className="preview-icon">
-                  <FileText size={27} strokeWidth={1.2} />
-                </div>
-                <h2>文字的另一种模样</h2>
-                <p>
-                  在左侧开始书写，
-                  <br />
-                  Markdown 会在这里实时呈现。
-                </p>
-                <span>灵感不必等待格式。</span>
+                <p>预览会显示在这里。</p>
               </div>
             )}
           </div>
@@ -579,7 +570,11 @@ export function Editor({
               <Circle size={9} />
             )}
             <span>{statusLabels[status]}</span>
-            <span className="status-detail">· 每 30 秒自动保存</span>
+            <span className="status-detail">
+              {status === "saved" && note
+                ? `· ${time(note.updatedAt)}`
+                : "· 每 30 秒自动保存"}
+            </span>
           </div>
           <div className="editor-count">
             <span className={tooLarge ? "danger-text" : ""}>
@@ -619,10 +614,10 @@ export function Editor({
         <span>
           <Cloud size={14} />
           {note
-            ? `到期时间 ${date(note.expiresAt)}，修改保存后续期`
-            : `首次保存后保留 ${settings.retentionDays} 天，修改后续期`}
+            ? `${date(note.expiresAt)} 到期，每次修改后重新计算`
+            : `保存后保留 ${settings.retentionDays} 天，每次修改后重新计算`}
         </span>
-        <span>持有链接即可读写，请妥善分享。</span>
+        <span>知道链接的人都能查看和修改这篇笔记。</span>
       </div>
     </section>
   );

@@ -62,7 +62,7 @@ export function App() {
       );
       if (!storage.set(`nf:create:${result.id}`, result.createToken))
         throw new Error(
-          "浏览器存储不可用，无法保留新建凭证。请允许此站点使用本地存储。",
+          "浏览器禁止了本地存储，无法新建笔记。请允许此网站使用本地存储。",
         );
       navigate(`/n/${result.id}`, replace);
     } catch (e) {
@@ -207,17 +207,17 @@ export function App() {
               {path === "/" && creating ? (
                 <>
                   <LoaderCircle className="spin" />
-                  <h1>准备你的空白笔记…</h1>
+                  <h1>正在新建笔记…</h1>
                 </>
               ) : (
                 <>
                   <Flame size={32} />
-                  <h1>{path === "/" ? "开始记录" : "这个页面不存在"}</h1>
+                  <h1>{path === "/" ? "新建笔记" : "页面不存在"}</h1>
                   <button
                     className="button primary"
                     onClick={() => void newNote()}
                   >
-                    新建一篇笔记
+                    新建笔记
                   </button>
                 </>
               )}
@@ -227,10 +227,7 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>
-          <span className="status-dot" /> 简单记录，自由流动
-        </span>
-        <span>
-          NoteFlare <span className="footer-separator">/</span> 轻量在线剪贴板
+          NoteFlare <span className="footer-separator">/</span> Developed by Esing
         </span>
       </footer>
     </div>

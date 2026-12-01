@@ -109,7 +109,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
       job.reservation = reservation.id;
       if (reservation.state === "ready") return reservation;
       if (reservation.state !== "pending")
-        throw new Error("上次上传已进入回收，请重新选择文件。");
+        throw new Error("上次上传已失效，请重新选择文件。");
       if (!mounted.current) throw new Error("上传已取消。");
       return new Promise((resolve, reject) => {
         const request = new XMLHttpRequest();
@@ -126,14 +126,14 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
           try {
             body = JSON.parse(request.responseText);
           } catch {
-            reject(new Error("服务器响应异常，请刷新附件列表确认结果。"));
+            reject(new Error("上传结果未知，请刷新附件列表查看。"));
             return;
           }
           if (request.status >= 200 && request.status < 300) resolve(body);
           else reject(new Error(body.error || "上传失败。"));
         };
         request.onerror = () =>
-          reject(new Error("网络中断，请重试；上次结果将在重试时核对。"));
+          reject(new Error("网络中断，请重试。"));
         request.ontimeout = () => reject(new Error("上传超时，请重试。"));
         request.onabort = () => reject(new Error("上传已取消。"));
         request.send(job.file);
@@ -170,7 +170,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
             } catch {
               if (mounted.current)
                 setMessage(
-                  "附件已上传，笔记到期信息刷新失败，可稍后刷新页面。",
+                  "附件已上传，但到期时间未能更新，刷新页面即可。",
                 );
             }
           } catch (e) {
@@ -201,17 +201,17 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
       for (const job of next) {
         if (!allowedFilename(job.file.name) || !job.file.size) {
           job.status = "failed";
-          job.error = "文件类型不支持、名称无效或文件为空。";
+          job.error = "不支持此文件类型，或文件为空。";
         } else if (job.file.size > current.current.settings.maxFileBytes) {
           job.status = "failed";
-          job.error = "超过单文件大小上限。";
+          job.error = "文件太大。";
         } else queue.current.push(job);
       }
       setJobs((old) => [...old.filter((j) => j.status !== "done"), ...next]);
       setOpen(true);
       setMessage(
         selected.length > 100
-          ? `本次仅添加前 100 个文件，其余 ${selected.length - 100} 个未加入队列。`
+          ? `一次最多添加 100 个文件，其余 ${selected.length - 100} 个已忽略。`
           : "",
       );
       void drain();
@@ -241,7 +241,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
             await api(`${base}/${found.id}`, "DELETE", {});
           if (found)
             setMessage(
-              "旧上传预留正在等待回收，仍占用容量。此次重试会新建上传。",
+              "上次未完成的上传会稍后自动删除，这次将重新上传。",
             );
         } catch (e) {
           setMessage((e as Error).message);
@@ -262,7 +262,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
         await refresh();
         await current.current.onActivity();
         setMessage(
-          "附件已停止访问。正文引用保留；若文件待回收，容量将在实际删除后释放。",
+          "附件已删除。正文中的链接会失效。",
         );
       } catch (e) {
         setMessage((e as Error).message);
@@ -322,8 +322,8 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
           <div className="attachments-body">
             <p className="attachment-help">
               {props.settings.uploadsEnabled
-                ? "支持拖拽文件或粘贴截图；上传前会先保存非空正文。离开笔记会取消上传队列。失败预留将在每日清理时回收。"
-                : "新上传已关闭，已有附件仍可使用。"}
+                ? "可以拖入文件或粘贴截图。上传前会先保存正文；离开页面会取消未完成的上传。"
+                : "管理员已关闭上传，已有附件仍可下载。"}
             </p>
             {message && (
               <p className="attachment-notice" role="status">
@@ -338,7 +338,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
                   <small>
                     {formatBytes(file.size)}
                     {file.state !== "ready" &&
-                      ` · ${file.state === "pending" ? "上传未完成，占用预留容量" : "等待回收"}`}
+                      ` · ${file.state === "pending" ? "上传未完成" : "删除中"}`}
                   </small>
                 </div>
                 {file.state === "ready" && (
@@ -352,12 +352,12 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
                     </a>
                     <button
                       className="icon-button"
-                      title="复制完整链接"
+                      title="复制链接"
                       aria-label={`复制 ${file.name} 链接`}
                       onClick={() =>
                         void navigator.clipboard.writeText(link(file)).then(
-                          () => setMessage("附件链接已复制。"),
-                          () => setMessage("复制失败，请检查剪贴板权限。"),
+                          () => setMessage("链接已复制。"),
+                          () => setMessage("复制失败，请检查浏览器的剪贴板权限。"),
                         )
                       }
                     >
@@ -396,7 +396,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
                     <span>{job.file.name}</span>
                     <small>
                       {job.status === "uploading"
-                        ? `${job.progress}%${job.progress === 100 ? " · 正在确认" : ""}`
+                        ? `${job.progress}%${job.progress === 100 ? " · 处理中" : ""}`
                         : job.status === "queued"
                           ? "等待上传"
                           : job.error}
@@ -442,7 +442,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
               ))}
             {!files.length && !jobs.length && (
               <p className="attachment-empty">
-                还没有附件。图片上传后会自动插入正文。
+                还没有附件。上传的图片会自动插入正文。
               </p>
             )}
           </div>
@@ -457,8 +457,7 @@ export const Attachments = forwardRef<AttachmentHandle, Props>(
             >
               <h2 id="delete-attachment-title">删除附件？</h2>
               <p>
-                将删除“{remove.name}
-                ”。正文中的引用会保留，但链接将失效；操作不可撤销。
+                将删除“{remove.name}”。正文中指向它的链接会失效，此操作无法撤销。
               </p>
               <div className="modal-actions">
                 <button
