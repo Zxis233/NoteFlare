@@ -108,8 +108,8 @@ p {
 }
 
 .topbar {
-    height: 76px;
-    padding: 0 4.3%;
+    height: 56px;
+    padding: 0 24px;
     display: flex;
     align-items: center;
     border-bottom: 1px solid #ffffff0b;
@@ -120,8 +120,8 @@ p {
 .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-size: 21px;
+    gap: 8px;
+    font-size: 18px;
     letter-spacing: -.7px;
     font-weight: 650
 }
@@ -152,7 +152,7 @@ p {
     margin-left: auto;
     display: flex;
     align-items: center;
-    gap: 13px
+    gap: 8px
 }
 
 .button {
@@ -178,16 +178,6 @@ p {
 .ghost:hover {
     background: #ffffff08;
     color: #e7e8ed
-}
-
-.share {
-    background: #252326;
-    border-color: #e7b88624;
-    color: #e8b98a
-}
-
-.share:hover {
-    background: #342c27
 }
 
 .icon-button {
@@ -237,10 +227,22 @@ main {
     min-width: 0
 }
 
+/* Editor pages: the card takes whatever height the viewport leaves. */
+.app:not(.admin-app) main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0
+}
+
 .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
     max-width: 1520px;
-    margin: auto;
-    padding: 42px 4.3% 0
+    margin: 0 auto;
+    padding: 16px 24px 0
 }
 
 .page-heading {
@@ -251,106 +253,65 @@ main {
     gap: 20px
 }
 
-.eyebrow {
-    color: #a18a75;
-    letter-spacing: 2.6px;
-    font-size: 9px;
-    font-weight: 600;
-    margin-bottom: 13px
-}
-
 .page-heading h1 {
-    font-size: 27px;
-    letter-spacing: .4px;
+    font-size: 24px;
     font-weight: 500;
     line-height: 1.5
 }
 
-.page-heading h1>span {
-    color: #e7b080
-}
-
-.page-heading p {
-    color: #727987;
-    font-size: 12px;
-    margin-top: 8px;
-    letter-spacing: .4px
-}
-
-.note-badge {
+.note-link {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 13px;
-    border: 1px solid #ffffff0d;
-    border-radius: 5px;
-    color: #8c919c;
-    font: 12px var(--font-mono);
-    background: #181a20a6;
-    min-height: 44px;
-    min-width: 44px;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: color .15s, background .15s, border-color .15s
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #9ca0ac;
+    font-size: 12px;
+    transition: color .15s, background .15s
 }
 
-.note-badge:hover {
-    color: #efb277;
-    border-color: #efb27740;
-    background: #252127
+.note-link:hover {
+    background: #ffffff08;
+    color: #e7e8ed
 }
 
-.note-badge:active {
-    background: #342b24
+.note-link[data-copied="true"] {
+    color: #a8c99a
 }
 
-.note-badge[data-copied="true"] {
-    color: #a8c99a;
-    border-color: #a8c99a40
+.note-id {
+    font-family: var(--font-mono);
+    color: #d8dce4
+}
+
+.note-link-label {
+    color: inherit
 }
 
 .editor-card {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
     background: #17191edb;
     border: 1px solid #ffffff10;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 12px 40px #00000014
+    border-radius: 8px;
+    overflow: hidden
 }
 
 .editor-toolbar {
-    height: 52px;
+    height: 44px;
+    flex-shrink: 0;
     border-bottom: 1px solid #ffffff0c;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 19px;
-    background: #1b1d2380
-}
-
-.toolbar-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: #c5c8d1
-}
-
-.tiny-square {
-    width: 6px;
-    height: 6px;
-    border-radius: 1px;
-    background: #dfac7a
-}
-
-.format-badge {
-    font-size: 10px;
-    letter-spacing: .2px;
-    color: #777f8e;
-    padding: 2px 6px;
-    background: #ffffff04;
-    border: 1px solid #ffffff08;
-    border-radius: 3px;
-    margin-left: 3px
+    gap: 12px;
+    padding: 0 12px 0 20px
 }
 
 .toolbar-actions {
@@ -368,18 +329,21 @@ main {
 
 .panes {
     display: flex;
-    height: clamp(380px, 57vh, 720px);
+    flex: 1 1 0;
     min-height: 0
 }
 
 .edit-pane {
     flex: 1;
     min-width: 0;
+    position: relative;
     overflow: hidden
 }
 
-.edit-pane>.cm-theme-dark {
-    height: 100%
+.edit-pane>.cm-theme-dark,
+.edit-pane>.pane-loading {
+    position: absolute;
+    inset: 0
 }
 
 .edit-pane .cm-editor {
@@ -392,83 +356,34 @@ main {
     min-width: 0;
     border-left: 1px solid #ffffff0c;
     overflow: auto;
-    position: relative;
-    background: #15171b50
+    position: relative
 }
 
 .with-preview .preview-pane {
     display: block
 }
 
-.pane-label {
-    font-size: 10px;
-    color: #7a818f;
-    padding: 18px 25px 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    letter-spacing: 1px
-}
-
-.pane-label span {
-    font-size: 8px;
-    color: #4d5562;
-    letter-spacing: 1.5px
-}
-
 .preview-empty {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    min-height: calc(100% - 38px);
+    height: 100%;
     padding: 30px;
-    color: #676f7c
-}
-
-.preview-icon {
-    width: 63px;
-    height: 63px;
-    border: 1px solid #ffffff0a;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 23px;
-    background: #ffffff02;
-    color: #827767
-}
-
-.preview-empty h2 {
-    font-size: 14px;
-    font-weight: 400;
-    color: #a2a6af;
-    margin-bottom: 11px;
-    letter-spacing: 1px
-}
-
-.preview-empty p {
-    font-size: 12px;
-    line-height: 2
-}
-
-.preview-empty>span {
-    font-size: 10px;
-    color: #414854;
-    letter-spacing: 1px;
-    margin-top: 28px
+    color: #676f7c;
+    font-size: 12px
 }
 
 .editor-statusbar {
-    height: 39px;
+    height: 32px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 19px;
+    padding: 0 12px 0 20px;
     border-top: 1px solid #ffffff0b;
-    font-size: 10px;
+    font-size: 12px;
     color: #787f8d;
-    background: #14161b50;
+    font-variant-numeric: tabular-nums;
     gap: 8px
 }
 
@@ -497,7 +412,7 @@ main {
 }
 
 .editor-count {
-    gap: 17px
+    gap: 16px
 }
 
 .editor-count button {
@@ -509,42 +424,13 @@ main {
     padding: 5px
 }
 
-.workspace-footnote {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: 16px;
-    color: #626a78;
-    font-size: 10px
-}
-
-.workspace-footnote>span:first-child {
-    display: flex;
-    gap: 7px;
-    align-items: center
-}
-
 .site-footer {
-    padding: 30px 4.3% 22px;
+    padding: 12px 24px;
     display: flex;
     justify-content: space-between;
     color: #4e5560;
-    font-size: 10px;
+    font-size: 11px;
     gap: 12px
-}
-
-.site-footer>span:first-child {
-    display: flex;
-    gap: 8px;
-    align-items: center
-}
-
-.status-dot {
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    background: #698b70;
-    border-radius: 50%
 }
 
 .footer-separator {
@@ -582,7 +468,6 @@ main {
 }
 
 .pane-loading {
-    height: 100%;
     font-size: 12px
 }
 
@@ -905,23 +790,9 @@ input[type=range] {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
     height: 100%;
-    gap: 12px
-}
-
-.preview-caption strong {
-    font-size: 14px;
-    font-weight: 400
-}
-
-.preview-caption>span:last-child {
-    font-size: 10px;
+    font-size: 12px;
     color: #9b9ba2
-}
-
-.preview-flare {
-    color: #d5a477
 }
 
 .input-suffix {
@@ -1034,25 +905,10 @@ input[type=range] {
     margin-top: 25px
 }
 
-@media(min-width:1600px) {
-    .workspace {
-        padding-top: 55px
-    }
-
-    .page-heading {
-        margin-bottom: 38px
-    }
-
-    .panes {
-        height: 60vh
-    }
-}
-
 @media(max-width:800px) {
     .topbar {
-        padding: 0 22px;
-        gap: 16px;
-        height: 66px
+        padding: 0 16px;
+        gap: 16px
     }
 
     .tagline {
@@ -1060,11 +916,11 @@ input[type=range] {
     }
 
     .workspace {
-        padding: 30px 22px 0
+        padding: 12px 16px 0
     }
 
     .page-heading h1 {
-        font-size: 23px
+        font-size: 22px
     }
 
     .page-heading {
@@ -1097,22 +953,19 @@ input[type=range] {
     }
 
     .site-footer {
-        padding: 25px 22px
-    }
-
-    .workspace-footnote {
-        font-size: 9px
+        padding: 12px 16px
     }
 }
 
 @media(max-width:600px) {
     .topbar {
-        padding: 0 16px;
-        gap: 10px
+        padding: 0 12px;
+        gap: 10px;
+        height: 52px
     }
 
     .brand {
-        font-size: 19px
+        font-size: 17px
     }
 
     .topbar-divider {
@@ -1136,30 +989,7 @@ input[type=range] {
     }
 
     .workspace {
-        padding: 27px 14px 0
-    }
-
-    .eyebrow {
-        font-size: 8px;
-        letter-spacing: 2px
-    }
-
-    .page-heading h1 {
-        font-size: 22px
-    }
-
-    .page-heading p {
-        font-size: 11px
-    }
-
-    .note-badge {
-        padding: 7px;
-        font-size: 10px;
-        gap: 5px
-    }
-
-    .page-heading {
-        gap: 10px
+        padding: 8px 8px 0
     }
 
     .desktop-only {
@@ -1171,17 +1001,17 @@ input[type=range] {
     }
 
     .editor-toolbar {
-        padding: 0 12px;
-        height: 48px
+        padding: 0 4px 0 8px;
+        gap: 4px
     }
 
-    .toolbar-title {
-        gap: 7px
+    .note-link {
+        margin-left: 0;
+        padding: 6px
     }
 
-    .format-badge {
-        font-size: 9px;
-        margin: 0
+    .note-link-label {
+        display: none
     }
 
     .toolbar-divider {
@@ -1192,9 +1022,8 @@ input[type=range] {
         gap: 0
     }
 
-    .panes {
-        height: calc(100dvh - 335px);
-        min-height: 320px
+    .editor-card {
+        min-height: 360px
     }
 
     .preview-pane,
@@ -1216,7 +1045,7 @@ input[type=range] {
     }
 
     .editor-statusbar {
-        padding: 0 11px
+        padding: 0 4px 0 12px
     }
 
     .status-detail {
@@ -1224,23 +1053,11 @@ input[type=range] {
     }
 
     .editor-count {
-        gap: 8px;
-        font-size: 9px
-    }
-
-    .workspace-footnote {
-        flex-direction: column;
-        gap: 7px;
-        margin-top: 12px
+        gap: 8px
     }
 
     .site-footer {
-        padding: 22px 15px;
-        font-size: 9px
-    }
-
-    .site-footer>span:last-child {
-        display: none
+        padding: 10px 12px
     }
 
     .admin-workspace {

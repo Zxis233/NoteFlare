@@ -19,7 +19,6 @@ import DOMPurify from "dompurify";
 import {
   Check,
   Circle,
-  Cloud,
   CloudOff,
   Columns2,
   Copy,
@@ -419,31 +418,25 @@ export function Editor({
         }
       }}
     >
-      <div className="page-heading">
-        <div>
-          <h1>笔记</h1>
-        </div>
-        <button
-          type="button"
-          className="note-badge"
-          onClick={() => void copyNoteLink()}
-          title={linkCopied ? "链接已复制" : "复制当前笔记链接"}
-          aria-label={linkCopied ? "链接已复制" : "复制当前笔记链接"}
-          aria-live="polite"
-          data-copied={linkCopied}
-        >
-          {linkCopied ? <Check size={14} /> : <Link size={14} />}
-          <span>{id}</span>
-        </button>
-      </div>
       <div
         className={`editor-card ${preview ? "with-preview" : ""} mobile-${mobileTab}`}
       >
         <div className="editor-toolbar">
-          <div className="toolbar-title">
-            <span className="tiny-square" /> <span>笔记内容</span>
-            <span className="format-badge">Markdown</span>
-          </div>
+          <button
+            type="button"
+            className="note-link"
+            onClick={() => void copyNoteLink()}
+            title="复制链接。知道链接的人都能查看和修改这篇笔记。"
+            aria-label={linkCopied ? "链接已复制" : "复制笔记链接"}
+            aria-live="polite"
+            data-copied={linkCopied}
+          >
+            {linkCopied ? <Check size={14} /> : <Link size={14} />}
+            <span className="note-id">{id}</span>
+            <span className="note-link-label">
+              {linkCopied ? "已复制" : "复制链接"}
+            </span>
+          </button>
           <div className="toolbar-actions">
             <button
               className="icon-button"
@@ -546,9 +539,6 @@ export function Editor({
             )}
           </div>
           <div className="preview-pane">
-            <div className="pane-label">
-              预览
-            </div>
             {content ? (
               <MarkdownPreview html={html} />
             ) : (
@@ -570,13 +560,16 @@ export function Editor({
               <Circle size={9} />
             )}
             <span>{statusLabels[status]}</span>
-            <span className="status-detail">
-              {status === "saved" && note
-                ? `· ${time(note.updatedAt)}`
-                : "· 每 30 秒自动保存"}
-            </span>
+            {status === "saved" && note && (
+              <span className="status-detail">· {time(note.updatedAt)}</span>
+            )}
           </div>
           <div className="editor-count">
+            <span className="status-detail" title="每次修改后重新计算">
+              {note
+                ? `${date(note.expiresAt)} 到期`
+                : `保存后保留 ${settings.retentionDays} 天`}
+            </span>
             <span className={tooLarge ? "danger-text" : ""}>
               {(bytes / 1024).toFixed(1)} / 200 KB
             </span>
@@ -591,7 +584,7 @@ export function Editor({
                 tooLarge ||
                 !dirty.current
               }
-              title="保存 (Ctrl / ⌘ + S)"
+              title="保存（Ctrl / ⌘ + S），每 30 秒也会自动保存"
               aria-label="保存笔记"
             >
               <Save size={14} />
@@ -610,15 +603,6 @@ export function Editor({
         insert={insertAttachment}
         onActivity={attachmentActivity}
       />
-      <div className="workspace-footnote">
-        <span>
-          <Cloud size={14} />
-          {note
-            ? `${date(note.expiresAt)} 到期，每次修改后重新计算`
-            : `保存后保留 ${settings.retentionDays} 天，每次修改后重新计算`}
-        </span>
-        <span>知道链接的人都能查看和修改这篇笔记。</span>
-      </div>
     </section>
   );
 }

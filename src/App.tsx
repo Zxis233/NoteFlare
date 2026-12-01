@@ -8,8 +8,6 @@ import {
 } from "react";
 import {
   ArrowLeft,
-  Check,
-  Clipboard,
   Flame,
   LoaderCircle,
   Plus,
@@ -39,7 +37,6 @@ export function App() {
   const [path, setPath] = useState(location.pathname);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [backgroundFailed, setBackgroundFailed] = useState(false);
   const creatingRef = useRef(false);
   const isAdmin = path === "/admin" || path.startsWith("/admin/");
@@ -87,15 +84,6 @@ export function App() {
     setBackgroundFailed(false);
   }, [config.backgroundUrl]);
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError("无法访问剪贴板，请从地址栏复制链接。");
-    }
-  }
   return (
     <div className={`app ${isAdmin ? "admin-app" : ""}`}>
       {config.backgroundUrl && !backgroundFailed && (
@@ -155,14 +143,6 @@ export function App() {
                   <Plus size={15} />
                 )}
                 <span>新建笔记</span>
-              </button>
-              <button
-                className="button share"
-                onClick={copyLink}
-                disabled={!match}
-              >
-                {copied ? <Check size={15} /> : <Clipboard size={15} />}
-                <span>{copied ? "已复制" : "复制链接"}</span>
               </button>
               <a
                 className="icon-button"
